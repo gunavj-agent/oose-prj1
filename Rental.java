@@ -1,23 +1,52 @@
-// Code Smell : Data Class - Rental is just a data container with getters and no meaningful behavior
 public class Rental {
-    // Code Smell : Hungarian Notation - Using underscore prefixes is outdated naming convention
-    private Movie _movie;
-    private int   _daysRented;
+    private final Movie movie;
+    private final int daysRented;
     
-    // Code Smell : Missing Validation - No input validation in constructor
-    // Code Smell : Immutable Object Opportunity - Rental properties rarely change after creation
     public Rental(Movie movie, int daysRented) {
-        _movie      = movie;      // No null check for movie
-        _daysRented = daysRented; // No validation for negative or zero days
+        if (movie == null) {
+            throw new IllegalArgumentException("Movie cannot be null");
+        }
+        if (daysRented <= 0) {
+            throw new IllegalArgumentException("Days rented must be positive");
+        }
+        this.movie = movie;
+        this.daysRented = daysRented;
     }
     
     public int getDaysRented() {
-        return _daysRented;
+        return daysRented;
     }
     
-    // Code Smell : Inappropriate Intimacy - Exposes internal Movie object directly
     public Movie getMovie() {
-        return _movie;  // Returns direct reference, allows external modification
+        return movie;
+    }
+    
+    public double getCharge() {
+        switch (movie.getPriceCode()) {
+            case Movie.REGULAR:
+                double amount = 2;
+                if (daysRented > 2) {
+                    amount += (daysRented - 2) * 1.5;
+                }
+                return amount;
+            case Movie.NEW_RELEASE:
+                return daysRented * 3;
+            case Movie.CHILDRENS:
+                amount = 1.5;
+                if (daysRented > 3) {
+                    amount += (daysRented - 3) * 1.5;
+                }
+                return amount;
+        }
+        throw new IllegalStateException("Invalid price code");
+    }
+    
+    public int getFrequentRenterPoints() {
+        int points = 1;
+        if (movie.getPriceCode() == Movie.NEW_RELEASE && daysRented > 1) {
+            points++;
+        }
+        return points;
     }
     
     

@@ -1,35 +1,54 @@
-// Code Smell : Data Class - Movie is just a data container with getters/setters and no meaningful behavior
 public class Movie {
 
-    // Code Smell : Primitive Obsession - Using primitive int constants instead of type-safe enums
-    // Code Smell : Magic Numbers - Hard-coded constant values without clear business meaning
+    public enum PriceCode {
+        REGULAR(0),
+        NEW_RELEASE(1),
+        CHILDRENS(2);
+        
+        private final int code;
+        
+        PriceCode(int code) {
+            this.code = code;
+        }
+        
+        public int getCode() {
+            return code;
+        }
+    }
+    
+    // Legacy constants for backward compatibility
     public static final int CHILDRENS   = 2;
     public static final int REGULAR     = 0;
     public static final int NEW_RELEASE = 1;
     
-    // Code Smell : Hungarian Notation - Using underscore prefixes is outdated naming convention
-    private String _title;
-    private int    _priceCode;
+    private String title;
+    private PriceCode priceCode;
     
-    // Code Smell : Missing Validation - No input validation in constructor
-    // Code Smell : Immutable Object Opportunity - Movie properties rarely change, could be immutable
     public Movie(String title, int priceCode) {
-        _title = title;      // No null/empty check
-        _priceCode = priceCode; // No validation of valid price codes (0, 1, 2)
+        if (title == null || title.trim().isEmpty()) {
+            throw new IllegalArgumentException("Title cannot be null or empty");
+        }
+        this.title = title;
+        setPriceCode(priceCode);
     }
     
     public int getPriceCode() {
-        return _priceCode;
+        return priceCode.getCode();
     }
     
-    // Code Smell : Missing Encapsulation / Unsafe Setter - No validation, can set invalid values
-    // Code Smell : Inappropriate Parameter Name - 'arg' is not descriptive
-    public void setPriceCode(int arg) {
-        _priceCode = arg;  // Can accept invalid values like -1, 999, etc.
+    public PriceCode getPriceCodeEnum() {
+        return priceCode;
+    }
+    
+    public void setPriceCode(int code) {
+        this.priceCode = PriceCode.values()[code];
+        if (code < 0 || code >= PriceCode.values().length) {
+            throw new IllegalArgumentException("Invalid price code: " + code);
+        }
     }
     
     public String getTitle() {
-        return _title;
+        return title;
     }
 
 }
